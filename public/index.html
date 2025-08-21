@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back Office - VÆG CONFORMITÉ</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="styles.css" as="style">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" as="style">
+    
+    <!-- Critical CSS inline for LCP optimization -->
+    <style>
+        /* Critical CSS for above-the-fold content */
+        :root {
+            --vaeg-primary: #1A3D7C;
+            --vaeg-secondary: #2CBEC3;
+            --vaeg-white: #FFFFFF;
+            --vaeg-light: #F8F9FA;
+            --vaeg-gray-800: #3C4043;
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius-lg: 0.75rem;
+            --spacing-md: 1rem;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--vaeg-light);
+            color: var(--vaeg-gray-800);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--vaeg-primary) 0%, var(--vaeg-secondary) 100%);
+            padding: var(--spacing-md);
+        }
+        
+        .login-card {
+            background: var(--vaeg-white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background: var(--vaeg-white);
+            border-right: 1px solid #E8EAED;
+            padding: 1.5rem;
+        }
+        
+        .main-content {
+            background: var(--vaeg-light);
+            padding: 2rem;
+        }
+    </style>
+    
+    <!-- Non-critical CSS -->
+    <link rel="stylesheet" href="styles.css" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Performance meta tags -->
+    <meta name="description" content="Back Office VÆG CONFORMITÉ - Gestion et analyse de la plateforme">
+    <meta name="theme-color" content="#1A3D7C">
+    <link rel="dns-prefetch" href="//fonts.googleapis.com">
+    <link rel="dns-prefetch" href="//cdnjs.cloudflare.com">
+</head>
+<body>
+    <!-- Page de connexion optimisée -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="logo-section">
+                    <div class="logo">
+                        <span class="logo-text">VÆG</span>
+                        <span class="logo-subtitle">CONFORMITÉ</span>
+                    </div>
+                    <h1>Back Office</h1>
+                    <p>Accès réservé aux membres de l'équipe</p>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="email">Email professionnel</label>
+                        <input type="email" id="email" name="email" required autocomplete="email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <span class="btn-text">Se connecter</span>
+                        <span class="btn-loading" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            Connexion...
+                        </span>
+                    </button>
+                    
+                    <div class="register-link">
+                        <p>Nouveau membre de l'équipe ?</p>
+                        <a href="register.html" class="link-register">
+                            <i class="fas fa-user-plus"></i>
+                            Créer un compte
+                        </a>
+                    </div>
+                    
+                    <div id="errorMessage" class="error-message" style="display: none;"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard optimisé avec sidebar -->
+    <div id="dashboardPage" class="page">
+        <div class="dashboard-layout">
+            <!-- Sidebar fixe optimisée -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="logo-container">
+                        <img src="./assets/images/logo-vaeg.png" alt="VÆG CONFORMITÉ" class="logo-image">
+                    </div>
+                    <h2>Back Office</h2>
+                </div>
+                
+                <!-- Navigation principale simplifiée -->
+                <nav class="sidebar-nav">
+                    <ul class="nav-menu">
+                        <li class="nav-item active" data-section="dashboard">
+                            <a href="#dashboard" class="nav-link">
+                                <i class="fas fa-chart-line"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-section="analytics">
+                            <a href="#analytics" class="nav-link">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Analyses Avancées</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-section="content">
+                            <a href="#content" class="nav-link">
+                                <i class="fas fa-edit"></i>
+                                <span>Éditeur de contenu</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-section="settings">
+                            <a href="#settings" class="nav-link">
+                                <i class="fas fa-cog"></i>
+                                <span>Paramètres</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                <!-- Profil utilisateur intégré -->
+                <div class="user-profile">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-details">
+                            <span id="userName">Utilisateur</span>
+                            <span id="userRole" class="user-role">Connecté</span>
+                        </div>
+                    </div>
+                    <button id="logoutBtn" class="btn-logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Déconnexion
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Contenu principal optimisé -->
+            <main class="main-content">
+                <!-- Header minimaliste -->
+                <header class="content-header">
+                    <div class="breadcrumb">
+                        <span id="currentSection">Dashboard</span>
+                    </div>
+                    <div class="header-actions">
+                        <button id="profileBtn" class="btn-profile">
+                            <i class="fas fa-user-cog"></i>
+                            Mon profil
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Contenu dynamique avec lazy loading -->
+                <div id="contentContainer" class="content-container">
+                    <!-- Section Dashboard (chargée par défaut) -->
+                    <section id="dashboard" class="content-section active">
+                        <div class="welcome-banner">
+                            <h1 id="welcomeMessage">Bienvenue dans votre espace de travail</h1>
+                            <p>Tableau de bord - VÆG CONFORMITÉ</p>
+                        </div>
+                        
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-line"></i> Dashboard - Suivi des visiteurs</h2>
+                            <p>Analyse du comportement et des performances du site principal</p>
+                        </div>
+
+                        <div class="dashboard-grid">
+                            <!-- Statistiques de fréquentation -->
+                            <div class="stats-overview">
+                                <h3><i class="fas fa-users"></i> Statistiques de fréquentation</h3>
+                                <div class="stats-cards">
+                                    <div class="stat-card">
+                                        <div class="stat-icon visitors">
+                                            <i class="fas fa-users"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalVisitors">-</div>
+                                            <div class="stat-label">Visiteurs uniques</div>
+                                            <div class="stat-change positive" id="visitorsTrend">+12% vs hier</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card">
+                                        <div class="stat-icon pages">
+                                            <i class="fas fa-file-alt"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalPages">-</div>
+                                            <div class="stat-label">Pages vues</div>
+                                            <div class="stat-change positive" id="pagesTrend">+8% vs hier</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card">
+                                        <div class="stat-icon sessions">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="totalSessions">-</div>
+                                            <div class="stat-label">Sessions</div>
+                                            <div class="stat-change positive" id="sessionsTrend">+15% vs hier</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="stat-card">
+                                        <div class="stat-icon bounce">
+                                            <i class="fas fa-arrow-up"></i>
+                                        </div>
+                                        <div class="stat-content">
+                                            <div class="stat-number" id="bounceRate">-</div>
+                                            <div class="stat-label">Taux de rebond</div>
+                                            <div class="stat-change negative" id="bounceTrend">+2% vs hier</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton d'analyse avancée -->
+                                <div class="analysis-actions">
+                                    <button class="btn-detailed-analysis" onclick="openFrequencyAnalysis()">
+                                        <i class="fas fa-chart-line"></i>
+                                        <span>Analyse détaillée des fréquences</span>
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Analyse géographique et démographique -->
+                            <div class="geo-demographics">
+                                <h3><i class="fas fa-globe"></i> Analyse géographique & démographique</h3>
+                                <div class="geo-grid">
+                                    <div class="geo-card">
+                                        <div class="geo-icon">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                        </div>
+                                        <div class="geo-content">
+                                            <div class="geo-number" id="topCountries">France, Belgique, Suisse</div>
+                                            <div class="geo-label">Pays les plus actifs</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="geo-card">
+                                        <div class="geo-icon">
+                                            <i class="fas fa-mobile-alt"></i>
+                                        </div>
+                                        <div class="geo-content">
+                                            <div class="geo-number" id="mobileUsers">67%</div>
+                                            <div class="geo-label">Utilisateurs mobiles</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="geo-card">
+                                        <div class="geo-icon">
+                                            <i class="fas fa-language"></i>
+                                        </div>
+                                        <div class="geo-content">
+                                            <div class="geo-number" id="topLanguages">FR, EN, DE</div>
+                                            <div class="geo-label">Langues principales</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="geo-card">
+                                        <div class="geo-icon">
+                                            <i class="fas fa-chrome"></i>
+                                        </div>
+                                        <div class="geo-content">
+                                            <div class="geo-number" id="topBrowsers">Chrome, Safari, Firefox</div>
+                                            <div class="geo-label">Navigateurs populaires</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton d'analyse avancée -->
+                                <div class="analysis-actions">
+                                    <button class="btn-detailed-analysis" onclick="openGeoAnalysis()">
+                                        <i class="fas fa-map-marked-alt"></i>
+                                        <span>Analyse géographique poussée</span>
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Sources de trafic et acquisition -->
+                            <div class="traffic-sources">
+                                <h3><i class="fas fa-funnel-dollar"></i> Sources de trafic & acquisition</h3>
+                                <div class="traffic-grid">
+                                    <div class="traffic-card">
+                                        <div class="traffic-icon organic">
+                                            <i class="fas fa-search"></i>
+                                        </div>
+                                        <div class="traffic-content">
+                                            <div class="traffic-number" id="organicTraffic">1,247</div>
+                                            <div class="traffic-label">Trafic organique</div>
+                                            <div class="traffic-percentage" id="organicPercentage">52%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="traffic-card">
+                                        <div class="traffic-icon direct">
+                                            <i class="fas fa-link"></i>
+                                        </div>
+                                        <div class="traffic-content">
+                                            <div class="traffic-number" id="directTraffic">892</div>
+                                            <div class="traffic-label">Trafic direct</div>
+                                            <div class="traffic-percentage" id="directPercentage">28%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="traffic-card">
+                                        <div class="traffic-icon social">
+                                            <i class="fas fa-share-alt"></i>
+                                        </div>
+                                        <div class="traffic-content">
+                                            <div class="traffic-number" id="socialTraffic">324</div>
+                                            <div class="traffic-label">Réseaux sociaux</div>
+                                            <div class="traffic-percentage" id="socialPercentage">12%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="traffic-card">
+                                        <div class="traffic-icon referral">
+                                            <i class="fas fa-external-link-alt"></i>
+                                        </div>
+                                        <div class="traffic-content">
+                                            <div class="traffic-number" id="referralTraffic">189</div>
+                                            <div class="traffic-label">Sites référents</div>
+                                            <div class="traffic-percentage" id="referralPercentage">8%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton d'analyse avancée -->
+                                <div class="analysis-actions">
+                                    <button class="btn-detailed-analysis" onclick="openTrafficAnalysis()">
+                                        <i class="fas fa-route"></i>
+                                        <span>Analyse des parcours utilisateur</span>
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Tracking UX comportemental avancé -->
+                            <div class="behavior-tracking">
+                                <h3><i class="fas fa-brain"></i> Analyse comportementale avancée</h3>
+                                <div class="behavior-grid">
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-mouse-pointer"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="totalClicks">12,847</div>
+                                            <div class="behavior-label">Total clics</div>
+                                            <div class="behavior-trend positive">+18%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-scroll"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="avgScrollDepth">78%</div>
+                                            <div class="behavior-label">Profondeur scroll</div>
+                                            <div class="behavior-trend positive">+5%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="avgSessionDuration">3m 24s</div>
+                                            <div class="behavior-label">Durée session</div>
+                                            <div class="behavior-trend positive">+12%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-fire"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="engagementRate">84%</div>
+                                            <div class="behavior-label">Taux d'engagement</div>
+                                            <div class="behavior-trend positive">+8%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-chart-line"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="conversionRate">2.4%</div>
+                                            <div class="behavior-label">Taux de conversion</div>
+                                            <div class="behavior-trend positive">+3%</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="behavior-card">
+                                        <div class="behavior-icon">
+                                            <i class="fas fa-eye"></i>
+                                        </div>
+                                        <div class="behavior-content">
+                                            <div class="behavior-number" id="pageViewsPerSession">2.8</div>
+                                            <div class="behavior-label">Pages/session</div>
+                                            <div class="behavior-trend positive">+7%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton d'analyse avancée -->
+                                <div class="analysis-actions">
+                                    <button class="btn-detailed-analysis" onclick="openUXTracking()">
+                                        <i class="fas fa-mouse-pointer"></i>
+                                        <span>Tracking UX & Heatmaps</span>
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Performance et technique -->
+                            <div class="performance-metrics">
+                                <h3><i class="fas fa-tachometer-alt"></i> Métriques de performance</h3>
+                                <div class="performance-grid">
+                                    <div class="performance-card">
+                                        <div class="performance-icon">
+                                            <i class="fas fa-bolt"></i>
+                                        </div>
+                                        <div class="performance-content">
+                                            <div class="performance-number" id="avgLoadTime">1.2s</div>
+                                            <div class="performance-label">Temps de chargement</div>
+                                            <div class="performance-trend negative">+0.2s</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="performance-card">
+                                        <div class="performance-icon">
+                                            <i class="fas fa-mobile-alt"></i>
+                                        </div>
+                                        <div class="performance-content">
+                                            <div class="performance-number" id="mobilePerformance">94</div>
+                                            <div class="performance-label">Score mobile</div>
+                                            <div class="performance-trend positive">+5</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="performance-card">
+                                        <div class="performance-icon">
+                                            <i class="fas fa-desktop"></i>
+                                        </div>
+                                        <div class="performance-content">
+                                            <div class="performance-number" id="desktopPerformance">97</div>
+                                            <div class="performance-label">Score desktop</div>
+                                            <div class="performance-trend positive">+3</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="performance-card">
+                                        <div class="performance-icon">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                        </div>
+                                        <div class="performance-content">
+                                            <div class="performance-number" id="errorRate">0.2%</div>
+                                            <div class="performance-label">Taux d'erreur</div>
+                                            <div class="performance-trend negative">+0.1%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Bouton d'analyse avancée -->
+                                <div class="analysis-actions">
+                                    <button class="btn-detailed-analysis" onclick="openPerformanceAnalysis()">
+                                        <i class="fas fa-bolt"></i>
+                                        <span>Analyse de performance détaillée</span>
+                                        <i class="fas fa-external-link-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Section Analytics (chargée à la demande) -->
+                    <section id="analytics" class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-chart-bar"></i> Analyses Avancées</h2>
+                            <p>Données détaillées et visualisations</p>
+                        </div>
+                        <div id="analyticsContent" class="lazy-content">
+                            <!-- Contenu chargé dynamiquement -->
+                        </div>
+                    </section>
+
+                    <!-- Section Contenu (chargée à la demande) -->
+                    <section id="content" class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-edit"></i> Éditeur de contenu</h2>
+                            <p>Gestion des pages et articles</p>
+                        </div>
+                        <div id="contentEditor" class="lazy-content">
+                            <!-- Éditeur chargé dynamiquement -->
+                        </div>
+                    </section>
+
+                    <!-- Section Paramètres (chargée à la demande) -->
+                    <section id="settings" class="content-section">
+                        <div class="section-header">
+                            <h2><i class="fas fa-cog"></i> Paramètres</h2>
+                            <p>Configuration du système</p>
+                        </div>
+                        <div id="settingsContent" class="lazy-content">
+                            <!-- Paramètres chargés dynamiquement -->
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal de profil optimisé -->
+    <div id="profileModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Mon Profil</h3>
+                <button class="modal-close" onclick="closeProfileModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="profileForm" class="profile-form">
+                    <div class="form-group">
+                        <label for="profileNom">Nom</label>
+                        <input type="text" id="profileNom" name="nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profilePrenom">Prénom</label>
+                        <input type="text" id="profilePrenom" name="prenom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="profileEmail">Email</label>
+                        <input type="email" id="profileEmail" name="email" required readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="profilePoste">Poste</label>
+                        <input type="text" id="profilePoste" name="poste">
+                    </div>
+                    <div class="form-group">
+                        <label for="profileTelephone">Téléphone</label>
+                        <input type="tel" id="profileTelephone" name="telephone">
+                    </div>
+                    <div class="form-group">
+                        <label for="profilePassword">Nouveau mot de passe (optionnel)</label>
+                        <input type="password" id="profilePassword" name="password" minlength="12">
+                        <small>Minimum 12 caractères avec majuscule, minuscule, chiffre et caractère spécial</small>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary">Mettre à jour</button>
+                        <button type="button" class="btn-danger" onclick="deleteAccount()">Supprimer mon compte</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts modulaires -->
+    <script src="utils/ui.js"></script>
+    <script src="utils/api.js"></script>
+    <script src="components/auth.js"></script>
+    <script src="components/dashboard.js"></script>
+    <script>
+        // Initialiser l'application
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                console.log('🚀 Initialisation du back-office VÆG CONFORMITÉ...');
+                
+                // Créer les instances des composants
+                const ui = new UIService();
+                const api = new APIService();
+                const auth = new AuthComponent(ui, api);
+                const dashboard = new DashboardComponent(ui, api);
+                
+                // Exposer globalement pour l'interopérabilité
+                window.ui = ui;
+                window.api = api;
+                window.auth = auth;
+                window.dashboard = dashboard;
+                
+                // Initialiser les composants
+                dashboard.init();
+                await auth.init();
+                
+                console.log('✅ Back-office initialisé avec succès');
+                
+            } catch (error) {
+                console.error('❌ Erreur lors de l\'initialisation:', error);
+                
+                // Afficher une erreur à l'utilisateur
+                document.body.innerHTML = `
+                    <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; font-family: Arial, sans-serif;">
+                        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); max-width: 500px;">
+                            <h2 style="color: #dc3545; margin-bottom: 1rem;">Erreur d'initialisation</h2>
+                            <p style="margin-bottom: 1rem;">Une erreur est survenue lors du chargement de l'application.</p>
+                            <button onclick="location.reload()" style="background: #007bff; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer;">
+                                Recharger la page
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+        
+        // Fonctions globales pour la compatibilité
+        function deleteAccount() {
+            if (window.auth) {
+                window.auth.deleteAccount();
+            } else {
+                alert('Service d\'authentification non disponible');
+            }
+        }
+    </script>
+</body>
+</html>

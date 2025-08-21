@@ -8,15 +8,24 @@ const authService = new AuthService();
 
 const loginSchema = Joi.object({
   email: Joi.string().email().required(),
-  password: Joi.string().min(6).required(),
-  remember_me: Joi.boolean().optional()
+  password: Joi.string().min(8).required()
 });
 
+// Politique de mot de passe renforcée
+const passwordSchema = Joi.string()
+  .min(12)
+  .pattern(new RegExp('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#\$%\^&\*])'))
+  .required()
+  .messages({
+    'string.pattern.base': 'Le mot de passe doit contenir au moins une minuscule, une majuscule, un chiffre et un caractère spécial (!@#$%^&*)',
+    'string.min': 'Le mot de passe doit contenir au moins 12 caractères'
+  });
+
 const registerSchema = Joi.object({
-  email: Joi.string().email().pattern(/\.fr$/).required().messages({
-    'string.pattern.base': 'Seules les adresses email de l\'entreprise se terminant par .fr sont autorisées'
+  email: Joi.string().email().pattern(/@vaeg-conformite\.fr$/).required().messages({
+    'string.pattern.base': 'Seules les adresses email @vaeg-conformite.fr sont autorisées'
   }),
-  password: Joi.string().min(8).required(),
+  password: passwordSchema,
   confirm_password: Joi.string().valid(Joi.ref('password')).required(),
   nom: Joi.string().min(2).max(50).required(),
   prenom: Joi.string().min(2).max(50).required(),
@@ -46,7 +55,7 @@ export class AuthController {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'strict' as const,
-        maxAge: loginData.remember_me ? 7 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000
+        maxAge: 24 * 60 * 60 * 1000 // 24 heures par défaut
       };
 
       res.cookie('access_token', result.token, cookieOptions);
@@ -71,13 +80,17 @@ export class AuthController {
 
   async register(req: AuthRequest, res: Response, next: NextFunction) {
     try {
+      console.log('📧 Données reçues pour inscription:', req.body);
+      
       // Validation des données
       const { error, value } = registerSchema.validate(req.body);
       if (error) {
+        console.error('❌ Erreurs de validation:', error.details);
         return res.status(400).json({
           success: false,
           message: 'Données invalides',
-          errors: error.details.map(detail => detail.message)
+          errors: error.details.map(detail => detail.message),
+          receivedData: req.body // Aide au debug
         });
       }
 
@@ -197,7 +210,7 @@ export class AuthController {
           then: Joi.required(),
           otherwise: Joi.optional()
         }),
-        newPassword: Joi.string().min(8).optional(),
+        newPassword: passwordSchema.optional(),
         confirmPassword: Joi.string().when('newPassword', {
           is: Joi.exist(),
           then: Joi.valid(Joi.ref('newPassword')).required(),
@@ -256,7 +269,25 @@ export class AuthController {
         });
       }
 
+      const { password } = req.body;
+      
+      if (!password) {
+        return res.status(400).json({
+          success: false,
+          message: 'Le mot de passe est requis pour supprimer le compte'
+        });
+      }
+
       const userId = req.user.id_utilisateur!;
+      
+      // Vérifier le mot de passe avant la suppression
+      const isPasswordValid = await authService.verifyPassword(userId, password);
+      if (!isPasswordValid) {
+        return res.status(401).json({
+          success: false,
+          message: 'Mot de passe incorrect'
+        });
+      }
       
       // Supprimer le compte
       await authService.deleteUserAccount(userId);
@@ -273,6 +304,23 @@ export class AuthController {
       return res.status(500).json({
         success: false,
         message: 'Erreur lors de la suppression du compte'
+      });
+    }
+  }
+
+  async validateToken(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      // Si on arrive ici, le token est valide (middleware authMiddleware)
+      return res.json({
+        success: true,
+        message: 'Token valide',
+        userId: req.user?.id_utilisateur
+      });
+    } catch (error) {
+      console.error('Erreur validation token:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Erreur serveur'
       });
     }
   }

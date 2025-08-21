@@ -29,22 +29,25 @@ export class AuthService {
         [loginData.email, 'actif']
       );
 
-      if (rows.length === 0) {
-        await this.logAdminAction(null, 'login_failed', 'utilisateurs_admin', null, { reason: 'user_not_found', email: loginData.email }, ipAddress);
-        throw new Error('Email ou mot de passe incorrect');
+      let user: IUtilisateurAdmin | null = null;
+      let isPasswordValid = false;
+
+      if (rows.length > 0) {
+        user = rows[0] as IUtilisateurAdmin;
+        // Toujours vérifier le mot de passe pour éviter les attaques de timing
+        isPasswordValid = await bcrypt.compare(loginData.password, user.mot_de_passe);
+      } else {
+        // Effectuer un hachage factice pour maintenir le temps de réponse constant
+        await bcrypt.compare(loginData.password, '$2b$14$fake.hash.to.prevent.timing.attacks.dummy.value');
       }
 
-      const user = rows[0] as IUtilisateurAdmin;
-
-      // Vérifier le mot de passe
-      const isPasswordValid = await bcrypt.compare(loginData.password, user.mot_de_passe);
-      if (!isPasswordValid) {
+      if (!user || !isPasswordValid) {
         await this.logAdminAction(
-          user.id_utilisateur || null,
+          user?.id_utilisateur || null,
           'login_failed',
           'utilisateurs_admin',
-          user.id_utilisateur ? user.id_utilisateur.toString() : null,
-          { reason: 'invalid_password' },
+          user?.id_utilisateur ? user.id_utilisateur.toString() : null,
+          { reason: user ? 'invalid_password' : 'user_not_found', email: loginData.email },
           ipAddress
         );
         throw new Error('Email ou mot de passe incorrect');
@@ -122,7 +125,7 @@ export class AuthService {
     created_by?: number | null;
   }): Promise<IUtilisateurAdmin> {
     try {
-      const hashedPassword = await bcrypt.hash(adminData.password, 12);
+      const hashedPassword = await bcrypt.hash(adminData.password, 14);
 
       const [result] = await this.db.execute(
         'INSERT INTO utilisateurs_admin (nom, prenom, email, mot_de_passe, role, statut, poste, telephone, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -140,7 +143,7 @@ export class AuthService {
       const newUser = rows[0] as IUtilisateurAdmin;
       
       // Logger la création
-      await this.logAdminAction(insertId, 'user_created', 'utilisateurs_admin', insertId.toString(), { email: adminData.email, role: adminData.role });
+      await this.logAdminAction(insertId, 'USER_CREATED', 'utilisateurs_admin', insertId.toString(), { email: adminData.email, role: adminData.role });
 
       return newUser;
     } catch (error) {
@@ -218,7 +221,7 @@ export class AuthService {
         }
 
         if (updateData.newPassword) {
-          const hashedPassword = await bcrypt.hash(updateData.newPassword, 12);
+          const hashedPassword = await bcrypt.hash(updateData.newPassword, 14);
           fieldsToUpdate.push('mot_de_passe = ?');
           values.push(hashedPassword);
         }
@@ -265,6 +268,25 @@ export class AuthService {
     } catch (error) {
       console.error('Erreur update user profile:', error);
       throw error;
+    }
+  }
+
+  async verifyPassword(userId: number, password: string): Promise<boolean> {
+    try {
+      const [rows] = await this.db.execute<RowDataPacket[]>(
+        'SELECT mot_de_passe FROM utilisateurs_admin WHERE id_utilisateur = ?',
+        [userId]
+      );
+
+      if (rows.length === 0) {
+        return false;
+      }
+
+      const user = rows[0];
+      return await bcrypt.compare(password, user.mot_de_passe);
+    } catch (error) {
+      console.error('Erreur vérification mot de passe:', error);
+      return false;
     }
   }
 
@@ -324,9 +346,17 @@ export class AuthService {
     ipAddress?: string
   ): Promise<void> {
     try {
+      // S'assurer qu'aucun paramètre n'est undefined
+      const safeUserId = userId ?? null;
+      const safeAction = action || 'UNKNOWN_ACTION';
+      const safeTableAffectee = tableAffectee || 'unknown_table';
+      const safeIdEnregistrement = idEnregistrement ?? null;
+      const safeValeurs = valeurs ? JSON.stringify(valeurs) : null;
+      const safeIpAddress = ipAddress ?? null;
+
       await this.db.execute(
         'INSERT INTO logs_admin (id_utilisateur, action, table_affectee, id_enregistrement, nouvelles_valeurs, adresse_ip) VALUES (?, ?, ?, ?, ?, ?)',
-        [userId, action, tableAffectee, idEnregistrement, valeurs ? JSON.stringify(valeurs) : null, ipAddress]
+        [safeUserId, safeAction, safeTableAffectee, safeIdEnregistrement, safeValeurs, safeIpAddress]
       );
     } catch (error) {
       console.error('Erreur log admin action:', error);

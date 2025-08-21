@@ -14,7 +14,11 @@ export class JWTConfig {
   private static readonly JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '24h';
 
   static generateAccessToken(payload: Omit<JWTPayload, 'iat' | 'exp'>): string {
-    return jwt.sign(payload, this.JWT_SECRET, { expiresIn: this.JWT_EXPIRES_IN } as jwt.SignOptions);
+    return jwt.sign(payload, this.JWT_SECRET, { 
+      expiresIn: this.JWT_EXPIRES_IN,
+      issuer: 'vaeg-conformite-backoffice',
+      audience: 'vaeg-admin-panel'
+    } as jwt.SignOptions);
   }
 
   static verifyAccessToken(token: string): JWTPayload {

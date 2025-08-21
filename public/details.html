@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Détails Avancés - VÆG CONFORMITÉ</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <img src="assets/images/logo-vaeg.png" alt="VÆG CONFORMITÉ" class="logo">
+                    <h1>VÆG CONFORMITÉ</h1>
+                </div>
+                <div class="header-actions">
+                    <div class="user-info">
+                        <span id="userName">Admin</span>
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="content-header">
+                <h2><i class="fas fa-chart-line"></i> Analyses Détaillées</h2>
+                <p>Vue d'ensemble complète des performances de votre site web</p>
+            </div>
+
+            <!-- Filtres et contrôles -->
+            <div class="filters-section">
+                <div class="filter-group">
+                    <label>Période :</label>
+                    <select id="periodFilter">
+                        <option value="7">7 derniers jours</option>
+                        <option value="30" selected>30 derniers jours</option>
+                        <option value="90">3 derniers mois</option>
+                        <option value="365">12 derniers mois</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Comparaison :</label>
+                    <select id="compareFilter">
+                        <option value="previous">Période précédente</option>
+                        <option value="year">Même période année précédente</option>
+                    </select>
+                </div>
+                <button class="btn-refresh" id="refreshData">
+                    <i class="fas fa-sync-alt"></i> Actualiser
+                </button>
+            </div>
+
+            <!-- Métriques principales -->
+            <div class="metrics-grid">
+                <div class="metric-card primary">
+                    <div class="metric-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Visiteurs Uniques</h3>
+                        <div class="metric-value" id="uniqueVisitors">12,847</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i> +15.3%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card success">
+                    <div class="metric-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Pages Vues</h3>
+                        <div class="metric-value" id="pageViews">45,623</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-up"></i> +8.7%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card warning">
+                    <div class="metric-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Temps Moyen</h3>
+                        <div class="metric-value" id="avgTime">3m 42s</div>
+                        <div class="metric-change negative">
+                            <i class="fas fa-arrow-down"></i> -2.1%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card info">
+                    <div class="metric-icon">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="metric-content">
+                        <h3>Taux de Rebond</h3>
+                        <div class="metric-value" id="bounceRate">32.5%</div>
+                        <div class="metric-change positive">
+                            <i class="fas fa-arrow-down"></i> -5.8%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphiques -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Évolution du Trafic</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color primary"></span>
+                                Visiteurs
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color success"></span>
+                                Pages vues
+                            </span>
+                        </div>
+                    </div>
+                    <canvas id="trafficChart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3>Sources de Trafic</h3>
+                    </div>
+                    <canvas id="sourceChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Tableaux détaillés -->
+            <div class="tables-section">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Pages les Plus Visitées</h3>
+                        <button class="btn-export">
+                            <i class="fas fa-download"></i> Exporter
+                        </button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Page</th>
+                                    <th>Vues</th>
+                                    <th>Visiteurs uniques</th>
+                                    <th>Temps moyen</th>
+                                    <th>Taux de rebond</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topPagesTable">
+                                <tr>
+                                    <td>/accueil</td>
+                                    <td>8,543</td>
+                                    <td>6,721</td>
+                                    <td>2m 15s</td>
+                                    <td>28.3%</td>
+                                </tr>
+                                <tr>
+                                    <td>/services</td>
+                                    <td>5,892</td>
+                                    <td>4,567</td>
+                                    <td>4m 32s</td>
+                                    <td>18.7%</td>
+                                </tr>
+                                <tr>
+                                    <td>/contact</td>
+                                    <td>3,421</td>
+                                    <td>2,987</td>
+                                    <td>1m 48s</td>
+                                    <td>45.2%</td>
+                                </tr>
+                                <tr>
+                                    <td>/blog</td>
+                                    <td>2,876</td>
+                                    <td>2,234</td>
+                                    <td>6m 12s</td>
+                                    <td>12.4%</td>
+                                </tr>
+                                <tr>
+                                    <td>/devis</td>
+                                    <td>1,987</td>
+                                    <td>1,654</td>
+                                    <td>3m 27s</td>
+                                    <td>35.8%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h3>Données Géographiques</h3>
+                        <button class="btn-export">
+                            <i class="fas fa-download"></i> Exporter
+                        </button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Pays/Région</th>
+                                    <th>Visiteurs</th>
+                                    <th>Sessions</th>
+                                    <th>Taux de conversion</th>
+                                </tr>
+                            </thead>
+                            <tbody id="geoTable">
+                                <tr>
+                                    <td>🇫🇷 France</td>
+                                    <td>9,876</td>
+                                    <td>12,543</td>
+                                    <td>3.2%</td>
+                                </tr>
+                                <tr>
+                                    <td>🇧🇪 Belgique</td>
+                                    <td>1,234</td>
+                                    <td>1,567</td>
+                                    <td>2.8%</td>
+                                </tr>
+                                <tr>
+                                    <td>🇨🇭 Suisse</td>
+                                    <td>987</td>
+                                    <td>1,123</td>
+                                    <td>4.1%</td>
+                                </tr>
+                                <tr>
+                                    <td>🇨🇦 Canada</td>
+                                    <td>456</td>
+                                    <td>578</td>
+                                    <td>2.5%</td>
+                                </tr>
+                                <tr>
+                                    <td>🇩🇪 Allemagne</td>
+                                    <td>234</td>
+                                    <td>298</td>
+                                    <td>1.9%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="quick-actions">
+                <h3>Actions Rapides</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="generateReport()">
+                        <i class="fas fa-file-pdf"></i>
+                        Générer Rapport PDF
+                    </button>
+                    <button class="action-btn" onclick="scheduleReport()">
+                        <i class="fas fa-calendar-alt"></i>
+                        Programmer Rapport
+                    </button>
+                    <button class="action-btn" onclick="exportData()">
+                        <i class="fas fa-database"></i>
+                        Exporter Données
+                    </button>
+                    <button class="action-btn" onclick="configureAlerts()">
+                        <i class="fas fa-bell"></i>
+                        Configurer Alertes
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="details.js"></script>
+</body>
+</html>

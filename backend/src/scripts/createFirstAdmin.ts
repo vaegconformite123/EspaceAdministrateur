@@ -3,7 +3,7 @@ import Database from '../config/database';
 import { AuthService } from '../services/authService';
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ path: './config.env' });
 
 async function createFirstAdmin() {
   try {
@@ -18,8 +18,8 @@ async function createFirstAdmin() {
     const adminData = {
       nom: 'Admin',
       prenom: 'VÆG',
-      email: 'admin@vaeg-conformite.com',
-      password: 'VaegAdmin2024!',
+      email: 'admin@vaeg-conformite.fr',
+      password: 'Admin123!@#',
       role: 'admin' as const,
       statut: 'actif' as const,
       poste: 'Administrateur système'

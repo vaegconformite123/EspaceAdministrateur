@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - VÆG CONFORMITÉ</title>
+    <link rel="stylesheet" href="register-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="register-container">
+        <!-- Header -->
+        <header class="register-header">
+            <div class="logo-section">
+                <img src="assets/images/logo-vaeg.png" alt="VÆG CONFORMITÉ" class="logo">
+                <div class="brand-info">
+                    <h1>VÆG CONFORMITÉ</h1>
+                    <p>Expert en conformité juridique</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="register-main">
+            <div class="register-card">
+                <div class="card-header">
+                    <h2>Créer un compte</h2>
+                    <p>Rejoignez notre plateforme de gestion</p>
+                </div>
+
+                <form class="register-form" id="registerForm">
+                    <!-- Informations personnelles -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-user"></i> Informations personnelles</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="firstName">Prénom *</label>
+                                <input type="text" id="firstName" name="firstName" required>
+                                <span class="error-message" id="firstNameError"></span>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastName">Nom *</label>
+                                <input type="text" id="lastName" name="lastName" required>
+                                <span class="error-message" id="lastNameError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email">Adresse email *</label>
+                            <input type="email" id="email" name="email" required>
+                            <span class="error-message" id="emailError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="phone">Téléphone</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+33 1 23 45 67 89">
+                            <span class="error-message" id="phoneError"></span>
+                        </div>
+                    </div>
+
+                    <!-- Informations entreprise -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-building"></i> Informations entreprise</h3>
+                        
+                        <div class="form-group">
+                            <label for="company">Nom de l'entreprise *</label>
+                            <input type="text" id="company" name="company" required>
+                            <span class="error-message" id="companyError"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="position">Poste</label>
+                                <select id="position" name="position">
+                                    <option value="">Sélectionnez votre poste</option>
+                                    <option value="ceo">PDG/Directeur Général</option>
+                                    <option value="cto">Directeur Technique</option>
+                                    <option value="legal">Responsable Juridique</option>
+                                    <option value="compliance">Responsable Conformité</option>
+                                    <option value="hr">Ressources Humaines</option>
+                                    <option value="other">Autre</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sector">Secteur d'activité</label>
+                                <select id="sector" name="sector">
+                                    <option value="">Sélectionnez votre secteur</option>
+                                    <option value="tech">Technologie</option>
+                                    <option value="finance">Finance/Banque</option>
+                                    <option value="healthcare">Santé</option>
+                                    <option value="education">Éducation</option>
+                                    <option value="retail">Commerce</option>
+                                    <option value="manufacturing">Industrie</option>
+                                    <option value="other">Autre</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="companySize">Taille de l'entreprise</label>
+                            <select id="companySize" name="companySize">
+                                <option value="">Nombre d'employés</option>
+                                <option value="1-10">1-10 employés</option>
+                                <option value="11-50">11-50 employés</option>
+                                <option value="51-200">51-200 employés</option>
+                                <option value="201-500">201-500 employés</option>
+                                <option value="500+">Plus de 500 employés</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Sécurité -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-lock"></i> Sécurité</h3>
+                        
+                        <div class="form-group">
+                            <label for="password">Mot de passe *</label>
+                            <div class="password-input">
+                                <input type="password" id="password" name="password" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye" id="passwordToggleIcon"></i>
+                                </button>
+                            </div>
+                            <div class="password-strength" id="passwordStrength">
+                                <div class="strength-bar">
+                                    <div class="strength-fill"></div>
+                                </div>
+                                <span class="strength-text">Saisissez un mot de passe</span>
+                            </div>
+                            <span class="error-message" id="passwordError"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirmer le mot de passe *</label>
+                            <div class="password-input">
+                                <input type="password" id="confirmPassword" name="confirmPassword" required>
+                                <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye" id="confirmPasswordToggleIcon"></i>
+                                </button>
+                            </div>
+                            <span class="error-message" id="confirmPasswordError"></span>
+                        </div>
+                    </div>
+
+                    <!-- Préférences -->
+                    <div class="form-section">
+                        <h3><i class="fas fa-cog"></i> Préférences</h3>
+                        
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="newsletter" name="newsletter">
+                                <span class="checkmark"></span>
+                                Recevoir la newsletter avec les actualités juridiques
+                            </label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="updates" name="updates" checked>
+                                <span class="checkmark"></span>
+                                Recevoir les notifications importantes
+                            </label>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="terms" name="terms" required>
+                                <span class="checkmark"></span>
+                                J'accepte les <a href="#" target="_blank">conditions d'utilisation</a> et la <a href="#" target="_blank">politique de confidentialité</a> *
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <span class="btn-text">Créer mon compte</span>
+                            <span class="btn-loader" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+                        
+                        <div class="form-footer">
+                            <p>Vous avez déjà un compte ? <a href="index.html">Se connecter</a></p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="register-footer">
+            <div class="footer-content">
+                <p>&copy; 2024 VÆG CONFORMITÉ. Tous droits réservés.</p>
+                <div class="footer-links">
+                    <a href="#">Aide</a>
+                    <a href="#">Contact</a>
+                    <a href="#">Confidentialité</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="notification-container"></div>
+
+    <!-- Scripts -->
+    <script src="register-script.js"></script>
+</body>
+</html>
