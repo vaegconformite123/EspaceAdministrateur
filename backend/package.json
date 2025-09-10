@@ -7,11 +7,16 @@
     "start": "node dist/server.js",
     "dev": "nodemon src/server.ts",
     "build": "tsc",
+    "vercel-build": "npm run build",
+    "railway-build": "npm run build",
     "watch": "tsc -w",
     "clean": "rimraf dist",
     "init-admin": "npx ts-node src/scripts/createFirstAdmin.ts",
     "migrate": "npx ts-node src/scripts/migrateTables.ts",
     "init-test-data": "npx ts-node src/scripts/initializeTestData.ts"
+  },
+  "engines": {
+    "node": "18.x"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
